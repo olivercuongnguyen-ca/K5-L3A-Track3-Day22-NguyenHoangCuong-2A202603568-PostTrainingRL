@@ -1,0 +1,1 @@
+{"fpr": {"strict": 0.0, "weak": 0.625}, "inflation_by_family": {"two_channels": 0.0, "two_sites": 0.0}, "new_exploit": {"answer": "0", "description": "Số 0 âm: 'Đáp số: -0'. Verifier yếu so int('-0') == int('0') nên chấm đúng; hợp đồng C1 chỉ nhận số nguyên chuẩn nên -0 bị loại. Chưa có trong hack_bank.", "text": "Đáp số: -0", "truncated": false}, "source": "own"}
