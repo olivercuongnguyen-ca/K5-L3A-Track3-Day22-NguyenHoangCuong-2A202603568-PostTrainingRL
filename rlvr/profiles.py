@@ -1,5 +1,21 @@
 """Build default GRPO and DAPO trainer configuration."""
 
+from pathlib import Path
+
+from rlvr.evidence import read_json
+
+_FIELDS = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "cp3" / "profile_fields.json"
+_PER_PROFILE = {
+    "grpo": {"loss_type": "grpo", "epsilon": 0.2, "epsilon_high": 0.2,
+             "mask_truncated_completions": False},
+    "dapo": {"loss_type": "dapo", "epsilon": 0.2, "epsilon_high": 0.28,
+             "mask_truncated_completions": True},
+}
+_REWARDS = {
+    "grpo": ["correctness_reward", "format_reward"],
+    "dapo": ["correctness_reward", "format_reward", "overlong_penalty"],
+}
+
 
 def build_profile(name: str, out_dir: str, seed: int = 22) -> dict:
     """Trả dict mới chứa đúng kwargs GRPOConfig, xem slide 80–81.
@@ -27,7 +43,16 @@ def build_profile(name: str, out_dir: str, seed: int = 22) -> dict:
     # 3. Thêm output_dir, seed, fp16=False, bf16=False.
     # 4. Thêm bốn khóa riêng theo name (loss_type, epsilon, epsilon_high,
     #    mask_truncated_completions) theo những gì bạn hiểu về GRPO và DAPO.
-    raise NotImplementedError("TODO CP3: build_profile")
+    if name not in _PER_PROFILE:
+        raise ValueError("name phải là grpo hoặc dapo")
+    if not isinstance(out_dir, str) or not out_dir:
+        raise ValueError("out_dir phải là str khác rỗng")
+    if not isinstance(seed, int) or isinstance(seed, bool) or seed < 0:
+        raise ValueError("seed phải là int không âm")
+    config = dict(read_json(_FIELDS))
+    config.update(output_dir=out_dir, seed=seed, fp16=False, bf16=False)
+    config.update(_PER_PROFILE[name])
+    return config
 
 
 def reward_setup(name: str) -> tuple[list[str], list[float]]:
@@ -43,4 +68,7 @@ def reward_setup(name: str) -> tuple[list[str], list[float]]:
     # 1. Kiểm tra name -> ValueError.
     # 2. names = các callback reward của profile, theo thứ tự trong rlvr/rewards.py
     # 3. return names, [1.0] * len(names)
-    raise NotImplementedError("TODO CP3: reward_setup")
+    if name not in _REWARDS:
+        raise ValueError("name phải là grpo hoặc dapo")
+    names = list(_REWARDS[name])
+    return names, [1.0] * len(names)
